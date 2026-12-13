@@ -1,0 +1,26 @@
+Mathematical Discoveries, New Records & Lean 4 Proofs
+Copyright (c) 2026 Max Petersen (@mvp593)
+https://github.com/mvp593/math
+
+This repository contains original mathematical bounds, constructions,
+certificates, and Lean 4 formalizations authored by Max Petersen (@mvp593).
+
+Under Section 4(d) of the Apache License, Version 2.0, derivative works and
+redistributions of files from this repository must retain this NOTICE file and
+preserve existing copyright and attribution headers in source files.
+
+Upstream attributions for inherited problem statements, libraries, and prior
+mathematical constructions (including OpenAI's openai/math, Mathlib, and
+community refinement repositories) are preserved in each problem subdirectory's
+README, LICENSE, and NOTICE files.
+
+Modifications
+=============
+This repository is a derivative of mvp593/math at commit
+38f05b9eeec5ea9491bd31ed9270068eb155f87e. In December 2026 Tao He replaced
+the ternary alphabet and transform of that proof by a 14-letter alphabet and
+a new transform, and proved the 3SUM exponent 191979/100000. The files under
+Submission/Boost are new and carry the line "Copyright (c) 2026 Tao He".
+Submission.lean and README.md were rewritten. Inherited files that this proof
+does not use were omitted. All other inherited files are unchanged, and their
+copyright and attribution headers are preserved.
