@@ -1,10 +1,11 @@
-# Deterministic integer 3SUM in O(n^1.91979)
+# Deterministic integer 3SUM in O(n^1.81898965…)
 
 The Lean theorem `Race.bound` in [Submission.lean](Submission.lean) proves the
 Big O Speedrun word-RAM bound for 3SUM with exponent
 
 ```text
-191979/100000 = 1.91979
+5910643642189701387655904663837742746551/3249410257927940024502834842568520812309
+= 1.8189896544361736109174836768949809001…
 ```
 
 The conclusion is `EndStatement.ThreeSum.SolvedInTime` from the unchanged
@@ -13,91 +14,118 @@ The conclusion is `EndStatement.ThreeSum.SolvedInTime` from the unchanged
 (SHA-256 `4291e3f05781cea42f9d672ff73ceac1f6d1a0c3021038e94372fa8f7e1ad987`).
 [Big O Speedrun leaderboard](https://bigospeedrun.com/3sum)
 
-## What changed
+The previous version of this repository, commit
+[9b0d229](https://github.com/HtBest/3sum-bound/tree/9b0d229f6eacd1619711d93566b55174b3b48526)
+(exponent 191979/100000, verifier issue 357), used a 14-letter alphabet in the
+weighted-cache framework. This version uses a different construction. The
+parts of the earlier proof that it still uses are listed below.
 
-This proof starts from Max Petersen's Lean Verified proof at
-[mvp593/math@38f05b9](https://github.com/mvp593/math/tree/38f05b9eeec5ea9491bd31ed9270068eb155f87e)
-(exponent 1.920279408184742288378697551909589123). It keeps the overall
-reduction of that proof. The indices are split into three roles, carries are
-handled by trying all carry sequences, and a linear hash is built one row at
-a time while a potential over paired minors decreases. Colliding endpoints
-are then removed, and the remaining candidates are tested with moments. The
-Lean modules for several of these steps are reused unchanged from
-`Submission/ThreeSum`: `Greedy`, `FiniteMomentZeroDetector`,
-`TernaryCarryCode`, `TernaryCoverHashes`, `TernaryExtensionSeedSemantics`,
-`TernaryPairedTensor` and `TernarySignedLayout`, together with the modules
-they import.
+## The construction
 
-Two parts are new.
+The algorithm reduces integer 3SUM to counting over a finite abelian group and
+evaluates the counts with a compressed tensor product whose asymptotic rank is
+bounded geometrically. It builds on the framework of Section 6 of Yilin Liu,
+[*Deterministic Algorithms for 3SUM and Min-Plus Convolution over the Reals*](https://hexagonmath.org/pdf/2612.02029v1)
+(hexagon:2612.02029v1): sites whose positions are permuted by translations
+depending on a tag, the site counts as a shared label, a fixed local table
+placed at a fourth point together with the variance test that certifies this
+placement (which that paper takes from Appendix B of Liu's
+*Min-plus products via sparse modular listing*, hexagon:2612.01673v1), and
+the correction step with offset dictionaries. Liu obtains the deterministic
+exponent 1.8340 for 3SUM over the reals. The following changes bring the
+exponent of the framework to 1.81899 in the integer word-RAM model.
 
-**Alphabet.** The ternary digits are replaced by a 14-letter alphabet in Z².
-With x = (1, 0), y = (1, 1) and z = (1, 2), and products written for sums in
-Z², the letters are
+- **Signed nested subgroup boxes.** There is no direct index for displacements.
+  The construction takes a flag of nested label subgroups and a signed
+  combination of indicator functions of product boxes whose value at zero is
+  one and whose weighted mass at nonzero displacements is small, so that the
+  sparse displacements cancel in the sum. `Submission/Shell` builds the
+  action (`Make.lean`), chooses the flags to limit the number of live terms
+  (`Mass.lean`) and proves the signed recovery identity, including the
+  subtraction of off-diagonal terms (`Recover.lean`).
+- **Zero direct width.** All position coordinates enter the interpolation.
+  Cosets serve only as slot labels on the output side, and the right input
+  carries no copy of the characters (`Shell/Gate.lean`). This step lowers the
+  exponent from about 1.834 to about 1.824.
+- **Color prefix and seven-position sites.** A prefix of the color is
+  interpolated together with the positions. Both sides are forced to agree on
+  the prefix by one affine shift, chosen row by row by conditional
+  expectations, and inputs that coincide are counted separately. The prefix
+  filters the tests of the correction step (`Paint/Oracle.lean`,
+  `Sweep.lean`, `Visit.lean`). Each site has seven positions, and the source
+  positions of a site form an image of {0}, {0,1}, {0,1,3} or {0,1,2,4} under
+  the affine group of F_7.
+- **Biased source counts.** The number of source bits at a site may follow a
+  law other than the binomial one, at a Kullback–Leibler cost, and only orbits
+  whose total histogram is close to the target law are kept
+  (`Submission/Phase`, `Submission/Tilt`).
+- **Strengthened variance test.** Adding the point of minimal variance to the
+  three placed points and bounding spectral prices from below by a mean width
+  gives a strict margin in the placement test. Tilted chords, a deficit budget
+  shared by three chords and a dual-simplex bound turn this margin into the
+  final rates (`Submission/Chord`). The mean-width bound follows OpenAI's
+  paper cited below. Liu's Appendix E pursues the same kind of strengthening,
+  with the same ideal radii but different estimates.
 
-```text
-1, x, y, z, x², xy, xz, yz, z², x²y, x²z, xyz, xz², yz²
-```
+The rest of the proof is as follows. The inputs are written in a signed radix
+and mapped by linear hashes into vector spaces over a large prime field, and
+pairs of indices are labelled by points of finite charts
+(`Submission/Offset`). Leftover hashing of the site counts gives surjections
+on many tags at once (`Submission/Lock`). `Submission/Curve` places the left
+input, the right input, the output and the local table in a CAT(0) space,
+bounds the rational asymptotic rank of the dense tensor (`Rank.lean`), and
+pads and evaluates large tensor powers with exact integer scaling
+(`Power.lean`). `Paint/Price.lean` collects the rank and cost conditions,
+`Paint/Parameters.lean` assembles the proof, and `Submission/Joint` lifts the
+counting procedure to the word RAM (`Joint/Final.lean`). The directories
+`Band`, `Turn`, `Pocket`, `Mid`, `Strip`, `Trade` and `Wheel` contain
+supporting lemmas. All rates are exact integer literals in the Lean files, and
+the Lean proof does not assume any earlier 3SUM exponent or any result of the
+manuscripts cited here.
 
-that is, all pairs (k, j) with 0 ≤ k ≤ 3 and 0 ≤ j ≤ 2k except (3, 0) and
-(3, 6). Letters are added coordinatewise, and v ⪯ w means that w − v is a
-letter. In the order above, the output profile is
+## The exact infimum for this method
 
-```text
-π = (56422, 10695, 10733, 10695, 1863, 2015, 1997, 2015, 1863, 329, 347, 350, 347, 329) / 100000
-c = (0, 1736, 1732, 1736, 3500, 3478, 3530, 3478, 3500, 5311, 5317, 5309, 5317, 5311) / 1000
-```
+Let α* = 2 − u* = 1.8189896544361736109174836768949809001…, where u* is a
+coordinate of the unique solution, in an explicit box, of a saddle-point
+system in 26 real unknowns for the rates of this construction. We have proved
+that the construction gives every exponent α > α*, and that no choice of its
+real parameters gives an exponent at or below α*. These parameters include the
+site frequencies, the source-count laws, the rates, the placement masses and
+the chord plans. So α* is the exact infimum of the exponents this method can
+prove. The fraction above is the smallest reduced fraction above α* whose
+numerator and denominator have at most 40 decimal digits, which is the
+tightest bound the method can give under the leaderboard's 40-digit rule. The
+infimum is a statement about this rate calculation, not a lower bound for
+3SUM. Its proof uses computer-checked numerical certificates and is not part
+of the Lean development.
 
-with letter costs c, query multiplier r = 1.52 and cache cutoff T = 0.92638.
-The local covers of the previous proof are generalized to this alphabet, with
-the injective label ℓ(k, j) = 16k + j.
+## Results from OpenAI's Lean development
 
-**Transform.** The convolution over words in Σ^q is computed with a new
-one-letter transform. It consists of integer matrices M = U + t⁴V (forward)
-and N = J + t⁴K (backward), supported on pairs v ⪯ w. Put
-h(x^i y^j z^k) = 3i + j + 3k. For all letters a, b and c, the Laurent
-polynomial t^(h(a)+h(b)−h(c)) Σ_w N_cw M_wa M_wb has no negative powers of t,
-and its constant term is 2 if a + b = c and 0 otherwise. Lean checks this for
-all 14³ triples. Applied coordinatewise to words, the constant term divided by
-2^q is exactly the convolution. As in the weighted cache, every stage caches
-all words of cost at most qT and completes each request on its own down-set.
-This gives the bank rate B = T + log Σ_v e^(−c_v) and the query rate
-Q = −rT + Σ_w π_w log Σ_{v ⪯ w} e^(r c_v).
-
-With H the output entropy, A the input entropy, D the mean log number of
-ordered splits and R = (H + D)/2, the running-time exponent is
-max{1, 2A/H, 2B/H, 2 + (2Q − D)/H, 2 − D/H}, which this profile keeps below
-1.91979. The algorithm, its correctness, the transform, the covers, the
-exponent calculation and the compilation to the word RAM are all proved in
-Lean.
+The geometric rank bounds use OpenAI's formalization of
+[*Euclidean geometry in the asymptotic spectrum of tensors*](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026)
+(OpenAI, November 24, 2026), including its CAT(0) comparison. Rectangular
+matrix products use the upper bound on the exponent of matrix multiplication
+at shapes (AB, AC, BC). In the analysis this is the rectangular bound of
+Uznański (Theorem 1.1 of [arXiv:2610.10494](https://arxiv.org/abs/2610.10494)),
+and in Lean it is proved from OpenAI's development of
+[*The matrix multiplication exponent is nine fourths*](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026)
+(OpenAI, November 24, 2026). These sources are in `Submission/OAI`, adapted
+from
+[openai/math@0a7d702](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI).
+The bounds are proved, not assumed.
 
 ## Files
 
-The new modules are in [Submission/Boost](Submission/Boost).
+| Directory | Files | Origin |
+|---|---|---|
+| `Submission/Offset`, `Joint`, `Shell`, `Lock`, `Phase`, `Paint`, `Chord`, `Curve`, `Tilt`, `Band`, `Turn`, `Pocket`, `Mid`, `Strip`, `Trade`, `Wheel`, and `Submission/MMBilinear.lean` | 368 | New in this version |
+| `Submission/OAI` | 403 Lean files and `LICENSE` | From openai/math@0a7d702 (`lean/OAI/LinearAlgebra`, `lean/OAI/Geometry`, `lean/OAI/Probability`). 42 files are unchanged. 232 files differ only in their import paths, and their first line says so. The other 129 were also changed for Lean 4.33.1 and this proof, and their first line says so. |
+| `Submission/Boost` | 69 | Unchanged from the previous version of this repository: the algorithm calculus and its compiler to the word RAM (`Machine`, `Compiler`, `Comp*`), the signed-digit lift (`Lift*`, `Radix*`, `Digits*`), the deterministic row search with the paired-minor potential (`Pair*`, `Menu*`, `Search*`, `Score*`, `Prune*`), and supporting tensor and detection modules |
+| `Submission/ThreeSum` | 78 | Unchanged from mvp593/math@38f05b9 |
+| `Submission/ThreeSumApsp`, `Submission/EndStatement.lean` | 18 | Anthropic's benchmark sources, unchanged from mvp593/math@38f05b9 |
 
-- [Result](Submission/Boost/Result.lean) combines the parts. Start with
-  [Block](Submission/Boost/Block.lean) for the finite interfaces `Cover`
-  and `Kernel`, [Cone](Submission/Boost/Cone.lean) for the profile, and
-  [Schedule](Submission/Boost/Schedule.lean) for the exponent calculation.
-- The `Cover*` modules build the covers from fixed types, hash projections
-  and trimming. The `Deform*` modules contain the transform data, the
-  interpolation identity and the two cost estimates of the transform. The
-  `Tensor*` modules evaluate batches of requests using shared and
-  request-specific cache entries.
-- The `Pair*`, `Menu*` and `Search*` modules implement and justify the
-  deterministic choice of hash rows. `Raw*`, `Slots` and `Collect` turn
-  batches of weighted records into convolution requests. `Score*` computes
-  the potential, `Prune*` checks the discarded endpoints, and `Detect*` tests
-  the cleaned supports. `Lift*` gives the reduction from signed integers with
-  distinct positions.
-- [Machine](Submission/Boost/Machine.lean) defines the algorithm calculus,
-  and [Compiler](Submission/Boost/Compiler.lean) proves the bridge to
-  `EndStatement`, including the simulation for every sufficiently large word
-  width.
-
-`Submission/ThreeSum`, `Submission/ThreeSumApsp` and
-`Submission/EndStatement.lean` are unchanged from mvp593/math@38f05b9.
-Inherited files that this proof does not use (`Submission/Weighted`,
-`Submission/Optimality` and `Submission/PaperStatements.lean`) are omitted.
+The 38 modules of the previous version that this proof does not use were
+removed, among them the 14-letter alphabet and its transform.
 
 ## Build
 
@@ -115,27 +143,34 @@ depends only on `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Source credit
 
-Author of this version: [Tao He](https://github.com/HtBest).
+Author of this version: [Tao He](https://tao-he.com).
 
-This proof builds on Max Petersen's proof at mvp593/math@38f05b9 (verifier
-issue 347). That proof uses the certificate and the kernel-checked logarithm
-interval evaluator of Noah Stokes
-([noah-stokes/3sum-improved-bound@ca44739](https://github.com/noah-stokes/3sum-improved-bound/tree/ca44739cbd0950b0a5d05ed8ceee35f23902052f),
-verifier issue 340). It also builds on Max Petersen's earlier proofs, on Wang
-Jiong-han's weighted cache and interval tools, on c0ldzy17's ternary
-construction with floration's refinements, and on numerical certificates and
-parameter refinements by Joshua Wharton and Hrishik Sai Bojnal. The role
-separation, carry handling, paired-minor hashing, collision cleanup, moment
-detector and cached transform of this proof come from that line of work.
+The method builds on Section 6 of Yilin Liu's manuscript hexagon:2612.02029v1
+and on the variance bound in Appendix B of Liu's hexagon:2612.01673v1, as
+described above. The geometric rank bounds and the matrix multiplication
+bound are proved with OpenAI's openai/math Lean development, which is
+licensed under Apache-2.0; its license is included at
+[Submission/OAI/LICENSE](Submission/OAI/LICENSE). The rectangular matrix
+multiplication bound is due to Przemysław Uznański (arXiv:2610.10494).
+
+The word-RAM compiler, the signed-digit lift and the row search come from the
+previous version of this repository. That version builds on Max Petersen's
+proof at mvp593/math@38f05b9 (verifier issue 347), and through it on the
+certificate and logarithm interval evaluator of Noah Stokes (verifier issue
+340), Wang Jiong-han's weighted cache and interval tools, c0ldzy17's ternary
+construction with floration's refinements, and numerical certificates and
+parameter refinements by Joshua Wharton and Hrishik Sai Bojnal. The
+`Submission/ThreeSum` modules used here, including the paired-minor tensor,
+the moment detector and the carry code, are from that line of work.
 Anthropic formalized the word-RAM benchmark, based on the work of Josh Alman
 and Virginia Vassilevska Williams.
 
 ## License
 
-Apache-2.0, as for the upstream proof. See [LICENSE](LICENSE) and
-[NOTICE](NOTICE). Files added in this version carry the line
+Apache-2.0, as for the upstream proofs. See [LICENSE](LICENSE) and
+[NOTICE](NOTICE). Files added by Tao He carry the line
 "Copyright (c) 2026 Tao He". The third-party notes below are copied unchanged
-from the upstream README and describe the inherited sources.
+from the README of mvp593/math@38f05b9 and describe the inherited sources.
 
 <details>
 <summary>Third-party attribution and license text</summary>

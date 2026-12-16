@@ -24,3 +24,38 @@ Submission/Boost are new and carry the line "Copyright (c) 2026 Tao He".
 Submission.lean and README.md were rewritten. Inherited files that this proof
 does not use were omitted. All other inherited files are unchanged, and their
 copyright and attribution headers are preserved.
+
+Modifications for the exponent
+5910643642189701387655904663837742746551/3249410257927940024502834842568520812309
+=================================================================================
+In December 2026 Tao He (https://tao-he.com) replaced the construction of the
+previous version (commit 9b0d229f6eacd1619711d93566b55174b3b48526) by a
+reduction to counting over a finite abelian group, evaluated with a compressed
+tensor product whose asymptotic rank is bounded geometrically. The files under
+Submission/Band, Submission/Chord, Submission/Curve, Submission/Joint,
+Submission/Lock, Submission/Mid, Submission/Offset, Submission/Paint,
+Submission/Phase, Submission/Pocket, Submission/Shell, Submission/Strip,
+Submission/Tilt, Submission/Trade, Submission/Turn and Submission/Wheel, and
+Submission/MMBilinear.lean, are new and carry the line
+"Copyright (c) 2026 Tao He". The 38 modules of Submission/Boost that this
+proof does not use were removed; the other 69 are unchanged. Submission.lean
+and README.md were rewritten.
+
+The new construction builds on Section 6 of Yilin Liu, "Deterministic
+Algorithms for 3SUM and Min-Plus Convolution over the Reals",
+hexagon:2612.02029v1 (https://hexagonmath.org/pdf/2612.02029v1): sites whose
+positions are permuted by translations depending on a tag, the site counts as
+a shared label, a fixed local table placed at a fourth point with a variance
+test (taken there from Appendix B of Y. Liu, "Min-plus products via sparse
+modular listing", hexagon:2612.01673v1), and the correction step with offset
+dictionaries. The Lean proof does not assume any result of these manuscripts.
+
+Submission/OAI contains files from OpenAI's openai/math repository
+(https://github.com/openai/math, commit
+0a7d702ba75db81ba09de7600adeefcd637588c1, directories lean/OAI/LinearAlgebra,
+lean/OAI/Geometry and lean/OAI/Probability), licensed under the Apache
+License, Version 2.0; a copy of that license is in Submission/OAI/LICENSE.
+Files whose first line reads "From openai/math" differ from the original only
+in their import paths. Files whose first line reads "Modified from openai/math"
+were also changed for Lean 4.33.1 and for this proof. The other 42 files are
+unchanged.

@@ -1,0 +1,90 @@
+/- Copyright (c) 2026 Tao He. Apache-2.0; see LICENSE and NOTICE. -/
+import Submission.Chord.Dimension
+
+namespace Boost.Chord.Mirror
+
+set_option maxRecDepth 50000
+set_option maxHeartbeats 10000000
+
+private theorem rayBeyond00 : cone dims 7500000000000000000000000000000000000000000000000000000000000000000000000000000000000000 ⟨104830442,12816080,100000000⟩ ⟨111262906,12816080,110807464⟩ ⟨1,0,0⟩ := by
+  intro s t u hs ht hu
+  simp only [poly,dims,Nat.cast_ofNat,Nat.cast_zero,Nat.cast_one]
+  ring_nf
+  positivity
+
+private theorem rayBeyond01 : cone dims 7500000000000000000000000000000000000000000000000000000000000000000000000000000000000000 ⟨111262906,12816080,110807464⟩ ⟨1,0,0⟩ ⟨1,0,1⟩ := by
+  intro s t u hs ht hu
+  simp only [poly,dims,Nat.cast_ofNat,Nat.cast_zero,Nat.cast_one]
+  ring_nf
+  positivity
+
+private theorem rayBeyond02 : cone dims 7500000000000000000000000000000000000000000000000000000000000000000000000000000000000000 ⟨111262906,12816080,110807464⟩ ⟨100455442,12816080,104553476⟩ ⟨1,0,1⟩ := by
+  intro s t u hs ht hu
+  simp only [poly,dims,Nat.cast_ofNat,Nat.cast_zero,Nat.cast_one]
+  ring_nf
+  positivity
+
+private theorem rayBeyond03 : cone dims 7500000000000000000000000000000000000000000000000000000000000000000000000000000000000000 ⟨100455442,12816080,104553476⟩ ⟨1,0,1⟩ ⟨0,0,1⟩ := by
+  intro s t u hs ht hu
+  simp only [poly,dims,Nat.cast_ofNat,Nat.cast_zero,Nat.cast_one]
+  ring_nf
+  positivity
+
+private theorem rayBeyond04 : cone dims 7500000000000000000000000000000000000000000000000000000000000000000000000000000000000000 ⟨100455442,12816080,104553476⟩ ⟨100455442,14555383,103478606⟩ ⟨0,0,1⟩ := by
+  intro s t u hs ht hu
+  simp only [poly,dims,Nat.cast_ofNat,Nat.cast_zero,Nat.cast_one]
+  ring_nf
+  positivity
+
+private theorem rayBeyond05 : cone dims 7500000000000000000000000000000000000000000000000000000000000000000000000000000000000000 ⟨100455442,14555383,103478606⟩ ⟨0,0,1⟩ ⟨0,1,2⟩ := by
+  intro s t u hs ht hu
+  simp only [poly,dims,Nat.cast_ofNat,Nat.cast_zero,Nat.cast_one]
+  ring_nf
+  positivity
+
+private theorem rayBeyond06 : cone dims 7500000000000000000000000000000000000000000000000000000000000000000000000000000000000000 ⟨100455442,14555383,103478606⟩ ⟨100455442,14066080,100000000⟩ ⟨0,1,2⟩ := by
+  intro s t u hs ht hu
+  simp only [poly,dims,Nat.cast_ofNat,Nat.cast_zero,Nat.cast_one]
+  ring_nf
+  positivity
+
+private theorem rayBeyond07 : cone dims 7500000000000000000000000000000000000000000000000000000000000000000000000000000000000000 ⟨100455442,14066080,100000000⟩ ⟨0,1,2⟩ ⟨0,1,0⟩ := by
+  intro s t u hs ht hu
+  simp only [poly,dims,Nat.cast_ofNat,Nat.cast_zero,Nat.cast_one]
+  ring_nf
+  positivity
+
+private theorem rayBeyond08 : cone dims 7500000000000000000000000000000000000000000000000000000000000000000000000000000000000000 ⟨100455442,14066080,100000000⟩ ⟨102955442,14066080,100000000⟩ ⟨0,1,0⟩ := by
+  intro s t u hs ht hu
+  simp only [poly,dims,Nat.cast_ofNat,Nat.cast_zero,Nat.cast_one]
+  ring_nf
+  positivity
+
+private theorem rayBeyond09 : cone dims 7500000000000000000000000000000000000000000000000000000000000000000000000000000000000000 ⟨102955442,14066080,100000000⟩ ⟨0,1,0⟩ ⟨2,1,0⟩ := by
+  intro s t u hs ht hu
+  simp only [poly,dims,Nat.cast_ofNat,Nat.cast_zero,Nat.cast_one]
+  ring_nf
+  positivity
+
+private theorem rayBeyond010 : cone dims 7500000000000000000000000000000000000000000000000000000000000000000000000000000000000000 ⟨102955442,14066080,100000000⟩ ⟨104830442,12816080,100000000⟩ ⟨2,1,0⟩ := by
+  intro s t u hs ht hu
+  simp only [poly,dims,Nat.cast_ofNat,Nat.cast_zero,Nat.cast_one]
+  ring_nf
+  positivity
+
+private theorem rayBeyond011 : cone dims 7500000000000000000000000000000000000000000000000000000000000000000000000000000000000000 ⟨104830442,12816080,100000000⟩ ⟨2,1,0⟩ ⟨1,0,0⟩ := by
+  intro s t u hs ht hu
+  simp only [poly,dims,Nat.cast_ofNat,Nat.cast_zero,Nat.cast_one]
+  ring_nf
+  positivity
+
+theorem fullBeyond0 : Beyond dims 7500000000000000000000000000000000000000000000000000000000000000000000000000000000000000 ⟨96080442,104830442,11566080,14066080⟩ :=
+  (cones (o := originRay) (by decide) (by decide) (by decide)).2 ⟨
+    ⟨4375000, 10807464, by decide, by decide, by decide, by decide, by decide, rayBeyond00, rayBeyond01⟩,
+    ⟨10807464, 4553476, by decide, by decide, by decide, by decide, by decide, rayBeyond02, rayBeyond03⟩,
+    ⟨4553476, 1739303, by decide, by decide, by decide, by decide, by decide, rayBeyond04, rayBeyond05⟩,
+    ⟨1739303, 1250000, by decide, by decide, by decide, by decide, by decide, rayBeyond06, rayBeyond07⟩,
+    ⟨1250000, 1250000, by decide, by decide, by decide, by decide, by decide, rayBeyond08, rayBeyond09⟩,
+    ⟨1250000, 4375000, by decide, by decide, by decide, by decide, by decide, rayBeyond010, rayBeyond011⟩⟩
+
+end Boost.Chord.Mirror
