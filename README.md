@@ -118,7 +118,7 @@ The bounds are proved, not assumed.
 
 | Directory | Files | Origin |
 |---|---|---|
-| `Submission/Offset`, `Joint`, `Shell`, `Lock`, `Phase`, `Paint`, `Chord`, `Curve`, `Tilt`, `Band`, `Turn`, `Pocket`, `Mid`, `Strip`, `Trade`, `Wheel`, and `Submission/MMBilinear.lean` | 368 | New in this version |
+| `Submission/Offset`, `Joint`, `Shell`, `Lock`, `Phase`, `Paint`, `Chord`, `Curve`, `Tilt`, `Band`, `Turn`, `Pocket`, `Mid`, `Strip`, `Trade`, `Wheel`, and `Submission/MMBilinear.lean` | 369 | New in this version |
 | `Submission/OAI` | 403 Lean files and `LICENSE` | From openai/math@0a7d702 (`lean/OAI/LinearAlgebra`, `lean/OAI/Geometry`, `lean/OAI/Probability`). 42 files are unchanged. 232 files differ only in their import paths, and their first line says so. The other 129 were also changed for Lean 4.33.1 and this proof, and their first line says so. |
 | `Submission/Boost` | 69 | Unchanged from the previous version of this repository: the algorithm calculus and its compiler to the word RAM (`Machine`, `Compiler`, `Comp*`), the signed-digit lift (`Lift*`, `Radix*`, `Digits*`), the deterministic row search with the paired-minor potential (`Pair*`, `Menu*`, `Search*`, `Score*`, `Prune*`), and supporting tensor and detection modules |
 | `Submission/ThreeSum` | 78 | Unchanged from mvp593/math@38f05b9 |
